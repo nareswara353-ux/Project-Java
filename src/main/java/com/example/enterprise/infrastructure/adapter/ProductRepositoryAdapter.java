@@ -2,9 +2,13 @@ package com.example.enterprise.infrastructure.adapter;
 
 import com.example.enterprise.domain.Product;
 import com.example.enterprise.domain.exception.ProductNotFoundException;
+import com.example.enterprise.domain.port.PageResult;
 import com.example.enterprise.domain.port.ProductRepository;
 import com.example.enterprise.infrastructure.adapter.entity.ProductEntity;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -16,6 +20,8 @@ import java.util.stream.Collectors;
 @Repository
 @RequiredArgsConstructor
 public class ProductRepositoryAdapter implements ProductRepository {
+
+    private static final int MAX_PAGE_SIZE = 100;
 
     private final JpaProductRepository jpaProductRepository;
 
@@ -43,6 +49,23 @@ public class ProductRepositoryAdapter implements ProductRepository {
         return jpaProductRepository.findByDeletedFalse().stream()
                 .map(ProductEntity::toDomain)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResult<Product> findAll(int page, int size, String sortBy, String direction) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Sort.Direction dir = "ASC".equalsIgnoreCase(direction)
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+        String safeSortBy = (sortBy == null || sortBy.isBlank()) ? "name" : sortBy;
+
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(dir, safeSortBy));
+
+        return PageResult.from(
+                jpaProductRepository.findByDeletedFalse(pageable),
+                ProductEntity::toDomain
+        );
     }
 
     @Override

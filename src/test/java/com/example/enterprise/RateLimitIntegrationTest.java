@@ -66,13 +66,14 @@ class RateLimitIntegrationTest {
 
     @Test
     void protectedEndpoint_ShouldNotBeRateLimitedByAuthBucket() {
-        ResponseEntity<ProductResponse[]> response = restTemplate.exchange(
+        ResponseEntity<String> response = restTemplate.exchange(
                 "/api/products",
                 HttpMethod.GET,
                 new HttpEntity<>(authHeaders()),
-                ProductResponse[].class);
+                String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).contains("\"content\"");
     }
 
     @Test

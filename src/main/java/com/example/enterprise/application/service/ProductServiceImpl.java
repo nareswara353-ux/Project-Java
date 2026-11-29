@@ -14,6 +14,8 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.enterprise.domain.port.PageResult;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -108,6 +110,12 @@ public class ProductServiceImpl implements ProductService {
     @Cacheable(value = PRODUCT_SEARCH_CACHE, key = "#namePart == null ? 'ALL' : #namePart.toLowerCase()")
     public List<Product> searchProducts(String namePart) {
         return productRepository.findByNameContaining(namePart);
+    }
+
+
+    @Override
+    public PageResult<Product> getAllProducts(int page, int size, String sortBy, String direction) {
+        return productRepository.findAll(page, size, sortBy, direction);
     }
 
     @Override

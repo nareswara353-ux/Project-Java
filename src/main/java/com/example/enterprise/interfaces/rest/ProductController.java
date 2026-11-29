@@ -4,6 +4,7 @@ import com.example.enterprise.application.port.ProductService;
 import com.example.enterprise.domain.Product;
 import com.example.enterprise.interfaces.rest.dto.ProductBulkRequest;
 import com.example.enterprise.interfaces.rest.dto.ProductRequest;
+import com.example.enterprise.interfaces.rest.dto.PageResponse;
 import com.example.enterprise.interfaces.rest.dto.ProductResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.commons.csv.CSVFormat;
@@ -26,6 +27,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import com.example.enterprise.domain.port.PageResult;
 
 import java.util.List;
 import java.util.Map;
@@ -177,12 +180,14 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ProductResponse>> getAllProducts() {
-        List<ProductResponse> responses = productService.getAllProducts()
-                .stream()
-                .map(ProductResponse::fromDomain)
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(responses);
+    public ResponseEntity<PageResponse<ProductResponse>> getAllProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "ASC") String direction) {
+        PageResult<Product> pageResult = productService.getAllProducts(page, size, sortBy, direction);
+        PageResponse<ProductResponse> response = PageResponse.fromResult(pageResult, ProductResponse::fromDomain);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/search")

@@ -107,14 +107,13 @@ class BulkProductIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
-        ResponseEntity<ProductResponse[]> all = restTemplate.exchange(
+        ResponseEntity<String> all = restTemplate.exchange(
                 "/api/products",
                 HttpMethod.GET,
                 new HttpEntity<>(headers()),
-                ProductResponse[].class);
+                String.class);
 
         assertThat(all.getBody())
-                .extracting(ProductResponse::name)
                 .doesNotContain(prefix + "OK");
     }
 

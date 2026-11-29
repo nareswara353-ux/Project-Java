@@ -1,5 +1,6 @@
 package com.example.enterprise.interfaces.rest.dto;
 
+import com.example.enterprise.domain.port.PageResult;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -30,6 +31,23 @@ public record PageResponse<T>(
                 page.isFirst(),
                 page.isLast(),
                 page.isEmpty()
+        );
+    }
+
+    public static <S, T> PageResponse<T> fromResult(PageResult<S> result, Function<S, T> mapper) {
+        List<T> mapped = result.content().stream()
+                .map(mapper)
+                .collect(Collectors.toList());
+
+        return new PageResponse<>(
+                mapped,
+                result.page(),
+                result.size(),
+                result.totalElements(),
+                result.totalPages(),
+                result.first(),
+                result.last(),
+                mapped.isEmpty()
         );
     }
 }

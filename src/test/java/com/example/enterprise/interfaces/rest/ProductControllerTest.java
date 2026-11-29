@@ -2,6 +2,7 @@ package com.example.enterprise.interfaces.rest;
 
 import com.example.enterprise.application.port.ProductService;
 import com.example.enterprise.domain.Product;
+import com.example.enterprise.domain.port.PageResult;
 import com.example.enterprise.domain.port.ProductRepository;
 import com.example.enterprise.domain.port.UserRepository;
 import com.example.enterprise.infrastructure.security.JwtService;
@@ -95,21 +96,24 @@ class ProductControllerTest {
     }
 
     @Test
-    void getAllProducts_ShouldReturnList() throws Exception {
+    void getAllProducts_ShouldReturnPagedResponse() throws Exception {
         UUID id1 = UUID.randomUUID();
         UUID id2 = UUID.randomUUID();
         List<Product> products = List.of(
                 new Product(id1, "A", 10.0, 1),
                 new Product(id2, "B", 20.0, 2)
         );
+        PageResult<Product> pageResult = new PageResult<>(products, 0, 20, 2, 1, true, true);
 
-        when(productService.getAllProducts()).thenReturn(products);
+        when(productService.getAllProducts(0, 20, "name", "ASC")).thenReturn(pageResult);
 
         mockMvc.perform(get("/api/products"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].name").value("A"))
-                .andExpect(jsonPath("$[1].name").value("B"));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].name").value("A"))
+                .andExpect(jsonPath("$.content[1].name").value("B"))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.page").value(0));
     }
 
     @Test
