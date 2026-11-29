@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.enterprise.domain.port.PageResult;
+import com.example.enterprise.domain.port.ProductFilter;
 
 import java.util.List;
 import java.util.UUID;
@@ -116,6 +117,12 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public PageResult<Product> getAllProducts(int page, int size, String sortBy, String direction) {
         return productRepository.findAll(page, size, sortBy, direction);
+    }
+
+
+    @Override
+    public PageResult<Product> filterProducts(ProductFilter filter, int page, int size, String sortBy, String direction) {
+        return productRepository.filter(filter, page, size, sortBy, direction);
     }
 
     @Override

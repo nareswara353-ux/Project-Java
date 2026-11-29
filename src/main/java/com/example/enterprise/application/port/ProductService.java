@@ -3,6 +3,7 @@ package com.example.enterprise.application.port;
 import com.example.enterprise.domain.Product;
 
 import com.example.enterprise.domain.port.PageResult;
+import com.example.enterprise.domain.port.ProductFilter;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,6 +15,7 @@ public interface ProductService {
     Product getProductById(UUID id);
     List<Product> getAllProducts();
     PageResult<Product> getAllProducts(int page, int size, String sortBy, String direction);
+    PageResult<Product> filterProducts(ProductFilter filter, int page, int size, String sortBy, String direction);
     List<Product> searchProducts(String namePart);
     long countProducts();
     void deleteProduct(UUID id);

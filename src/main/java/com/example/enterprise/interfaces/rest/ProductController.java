@@ -29,6 +29,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.enterprise.domain.port.PageResult;
+import com.example.enterprise.domain.port.ProductFilter;
 
 import java.util.List;
 import java.util.Map;
@@ -186,6 +187,25 @@ public class ProductController {
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "ASC") String direction) {
         PageResult<Product> pageResult = productService.getAllProducts(page, size, sortBy, direction);
+        PageResponse<ProductResponse> response = PageResponse.fromResult(pageResult, ProductResponse::fromDomain);
+        return ResponseEntity.ok(response);
+    }
+
+
+    @GetMapping("/filter")
+    public ResponseEntity<PageResponse<ProductResponse>> filterProducts(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) Integer minStock,
+            @RequestParam(required = false) Integer maxStock,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "ASC") String direction) {
+
+        ProductFilter filter = new ProductFilter(name, minPrice, maxPrice, minStock, maxStock);
+        PageResult<Product> pageResult = productService.filterProducts(filter, page, size, sortBy, direction);
         PageResponse<ProductResponse> response = PageResponse.fromResult(pageResult, ProductResponse::fromDomain);
         return ResponseEntity.ok(response);
     }

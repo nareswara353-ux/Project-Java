@@ -12,6 +12,7 @@ public interface ProductRepository {
     Optional<Product> findByIdIncludingDeleted(UUID id);
     List<Product> findAll();
     PageResult<Product> findAll(int page, int size, String sortBy, String direction);
+    PageResult<Product> filter(ProductFilter filter, int page, int size, String sortBy, String direction);
     List<Product> findByNameContaining(String namePart);
     long count();
     void deleteById(UUID id);

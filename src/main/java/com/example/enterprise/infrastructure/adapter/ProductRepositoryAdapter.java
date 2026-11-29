@@ -3,6 +3,9 @@ package com.example.enterprise.infrastructure.adapter;
 import com.example.enterprise.domain.Product;
 import com.example.enterprise.domain.exception.ProductNotFoundException;
 import com.example.enterprise.domain.port.PageResult;
+import com.example.enterprise.domain.port.ProductFilter;
+import com.example.enterprise.infrastructure.adapter.specification.ProductSpecifications;
+import org.springframework.data.jpa.domain.Specification;
 import com.example.enterprise.domain.port.ProductRepository;
 import com.example.enterprise.infrastructure.adapter.entity.ProductEntity;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +67,47 @@ public class ProductRepositoryAdapter implements ProductRepository {
 
         return PageResult.from(
                 jpaProductRepository.findByDeletedFalse(pageable),
+                ProductEntity::toDomain
+        );
+    }
+
+
+    @Override
+    public PageResult<Product> filter(ProductFilter filter, int page, int size, String sortBy, String direction) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Sort.Direction dir = "ASC".equalsIgnoreCase(direction)
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+        String safeSortBy = (sortBy == null || sortBy.isBlank()) ? "name" : sortBy;
+
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(dir, safeSortBy));
+
+        Specification<ProductEntity> spec = ProductSpecifications.isNotDeleted();
+
+        Specification<ProductEntity> nameSpec = ProductSpecifications.nameContains(filter.name());
+        if (nameSpec != null) {
+            spec = spec.and(nameSpec);
+        }
+        Specification<ProductEntity> minPriceSpec = ProductSpecifications.priceGreaterOrEqual(filter.minPrice());
+        if (minPriceSpec != null) {
+            spec = spec.and(minPriceSpec);
+        }
+        Specification<ProductEntity> maxPriceSpec = ProductSpecifications.priceLessOrEqual(filter.maxPrice());
+        if (maxPriceSpec != null) {
+            spec = spec.and(maxPriceSpec);
+        }
+        Specification<ProductEntity> minStockSpec = ProductSpecifications.stockGreaterOrEqual(filter.minStock());
+        if (minStockSpec != null) {
+            spec = spec.and(minStockSpec);
+        }
+        Specification<ProductEntity> maxStockSpec = ProductSpecifications.stockLessOrEqual(filter.maxStock());
+        if (maxStockSpec != null) {
+            spec = spec.and(maxStockSpec);
+        }
+
+        return PageResult.from(
+                jpaProductRepository.findAll(spec, pageable),
                 ProductEntity::toDomain
         );
     }
