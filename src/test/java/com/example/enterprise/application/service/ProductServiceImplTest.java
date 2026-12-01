@@ -1,6 +1,7 @@
 package com.example.enterprise.application.service;
 
 import com.example.enterprise.application.port.EventPublisher;
+import com.example.enterprise.application.port.OutboxPublisher;
 import com.example.enterprise.domain.Product;
 import com.example.enterprise.domain.exception.ProductNotFoundException;
 import com.example.enterprise.domain.port.ProductRepository;
@@ -28,6 +29,9 @@ class ProductServiceImplTest {
     @Mock
     private EventPublisher eventPublisher;
 
+    @Mock
+    private OutboxPublisher outboxPublisher;
+
     @InjectMocks
     private ProductServiceImpl productService;
 
@@ -43,14 +47,14 @@ class ProductServiceImplTest {
     @Test
     void createProduct_ShouldSaveAndReturnProduct() {
         when(productRepository.save(any(Product.class))).thenReturn(testProduct);
-        doNothing().when(eventPublisher).publish(any());
+        doNothing().when(outboxPublisher).save(any());
 
         Product result = productService.createProduct("Test Product", 99.99, 10);
 
         assertNotNull(result);
         assertEquals(testProduct, result);
         verify(productRepository, times(1)).save(any(Product.class));
-        verify(eventPublisher, times(1)).publish(any());
+        verify(outboxPublisher, times(1)).save(any());
     }
 
     @Test
@@ -58,7 +62,7 @@ class ProductServiceImplTest {
         Product updated = new Product(productId, "Updated Product", 49.99, 5);
         when(productRepository.findById(productId)).thenReturn(Optional.of(testProduct));
         when(productRepository.save(any(Product.class))).thenReturn(updated);
-        doNothing().when(eventPublisher).publish(any());
+        doNothing().when(outboxPublisher).save(any());
 
         Product result = productService.updateProduct(productId, "Updated Product", 49.99, 5);
 
@@ -66,7 +70,7 @@ class ProductServiceImplTest {
         assertEquals("Updated Product", result.name());
         verify(productRepository, times(1)).findById(productId);
         verify(productRepository, times(1)).save(any(Product.class));
-        verify(eventPublisher, times(1)).publish(any());
+        verify(outboxPublisher, times(1)).save(any());
     }
 
     @Test
@@ -76,7 +80,7 @@ class ProductServiceImplTest {
         assertThrows(ProductNotFoundException.class,
                 () -> productService.updateProduct(productId, "Any", 10.0, 1));
         verify(productRepository, never()).save(any(Product.class));
-        verify(eventPublisher, never()).publish(any());
+        verify(outboxPublisher, never()).save(any());
     }
 
     @Test
@@ -121,11 +125,11 @@ class ProductServiceImplTest {
     void deleteProduct_WhenExists_ShouldDelete() {
         when(productRepository.findById(productId)).thenReturn(Optional.of(testProduct));
         doNothing().when(productRepository).deleteById(productId);
-        doNothing().when(eventPublisher).publish(any());
+        doNothing().when(outboxPublisher).save(any());
 
         assertDoesNotThrow(() -> productService.deleteProduct(productId));
         verify(productRepository, times(1)).deleteById(productId);
-        verify(eventPublisher, times(1)).publish(any());
+        verify(outboxPublisher, times(1)).save(any());
     }
 
     @Test
@@ -142,13 +146,13 @@ class ProductServiceImplTest {
         when(productRepository.findById(productId)).thenReturn(Optional.of(testProduct));
         Product adjusted = new Product(productId, "Test Product", 99.99, 15);
         when(productRepository.save(any(Product.class))).thenReturn(adjusted);
-        doNothing().when(eventPublisher).publish(any());
+        doNothing().when(outboxPublisher).save(any());
 
         Product result = productService.adjustStock(productId, 5);
 
         assertEquals(15, result.stock());
         verify(productRepository, times(1)).save(any(Product.class));
-        verify(eventPublisher, times(1)).publish(any());
+        verify(outboxPublisher, times(1)).save(any());
     }
 
     @Test

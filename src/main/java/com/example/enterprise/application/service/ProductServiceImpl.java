@@ -1,6 +1,7 @@
 package com.example.enterprise.application.service;
 
 import com.example.enterprise.application.port.EventPublisher;
+import com.example.enterprise.application.port.OutboxPublisher;
 import com.example.enterprise.application.port.ProductService;
 import com.example.enterprise.domain.Product;
 import com.example.enterprise.domain.event.ProductEvent;
@@ -30,6 +31,7 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
     private final EventPublisher eventPublisher;
+    private final OutboxPublisher outboxPublisher;
     private final ProductMetrics productMetrics;
 
     @Override
@@ -42,7 +44,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = new Product(id, name, price, stock);
         Product saved = productRepository.save(product);
         productMetrics.recordCreate();
-        eventPublisher.publish(new ProductEvent.ProductCreated(saved));
+        outboxPublisher.save(new ProductEvent.ProductCreated(saved));
         return saved;
     }
 
@@ -74,7 +76,7 @@ public class ProductServiceImpl implements ProductService {
             Product product = new Product(id, cmd.name(), cmd.price(), cmd.stock());
             Product saved = productRepository.save(product);
             productMetrics.recordCreate();
-            eventPublisher.publish(new ProductEvent.ProductCreated(saved));
+            outboxPublisher.save(new ProductEvent.ProductCreated(saved));
             results.add(saved);
         }
         return results;
@@ -91,7 +93,7 @@ public class ProductServiceImpl implements ProductService {
         Product updated = new Product(existing.id(), name, price, stock);
         Product saved = productRepository.save(updated);
         productMetrics.recordUpdate();
-        eventPublisher.publish(new ProductEvent.ProductUpdated(saved, existing));
+        outboxPublisher.save(new ProductEvent.ProductUpdated(saved, existing));
         return saved;
     }
 
@@ -140,7 +142,7 @@ public class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new ProductNotFoundException(id));
         productRepository.deleteById(id);
         productMetrics.recordDelete();
-        eventPublisher.publish(new ProductEvent.ProductDeleted(id, product));
+        outboxPublisher.save(new ProductEvent.ProductDeleted(id, product));
     }
 
 
@@ -171,7 +173,7 @@ public class ProductServiceImpl implements ProductService {
         }
         Product adjusted = product.withStock(newStock);
         Product saved = productRepository.save(adjusted);
-        eventPublisher.publish(new ProductEvent.ProductStockAdjusted(saved, oldStock, newStock));
+        outboxPublisher.save(new ProductEvent.ProductStockAdjusted(saved, oldStock, newStock));
         return saved;
     }
 }
