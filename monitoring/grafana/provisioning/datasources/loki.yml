@@ -11,7 +11,15 @@ datasources:
       maxLines: 1000
       timeout: 60
       derivedFields:
-        - datasourceUid: loki
-          matcherRegex: "\"traceId\":\"(\\w+)\""
+        - datasourceUid: tempo
+          matcherRegex: "\"traceId\":\"([a-f0-9]+)\""
+          matcherType: regex
           name: TraceID
           url: "$${__value.raw}"
+          urlDisplayLabel: "View Trace in Tempo"
+        - datasourceUid: loki
+          matcherRegex: "\"correlationId\":\"([A-Za-z0-9_-]+)\""
+          matcherType: regex
+          name: CorrelationID
+          url: "$${__value.raw}"
+          urlDisplayLabel: "All logs with this correlationId"

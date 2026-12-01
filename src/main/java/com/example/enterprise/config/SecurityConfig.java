@@ -1,6 +1,7 @@
 package com.example.enterprise.config;
 
 import com.example.enterprise.infrastructure.idempotency.IdempotencyFilter;
+import com.example.enterprise.infrastructure.web.CorrelationIdFilter;
 import com.example.enterprise.infrastructure.security.JwtAuthenticationFilter;
 import com.example.enterprise.infrastructure.security.RateLimitFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,6 +32,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final RateLimitFilter rateLimitFilter;
     private final IdempotencyFilter idempotencyFilter;
+    private final CorrelationIdFilter correlationIdFilter;
     private final AuthenticationProvider authenticationProvider;
     private final ObjectMapper objectMapper;
 
@@ -52,6 +54,13 @@ public class SecurityConfig {
     @Bean
     public FilterRegistrationBean<IdempotencyFilter> idempotencyFilterRegistration(IdempotencyFilter filter) {
         FilterRegistrationBean<IdempotencyFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<CorrelationIdFilter> correlationIdFilterRegistration(CorrelationIdFilter filter) {
+        FilterRegistrationBean<CorrelationIdFilter> registration = new FilterRegistrationBean<>(filter);
         registration.setEnabled(false);
         return registration;
     }
@@ -105,6 +114,7 @@ public class SecurityConfig {
                             )));
                         })
                 )
+                .addFilterBefore(correlationIdFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(idempotencyFilter, JwtAuthenticationFilter.class);
