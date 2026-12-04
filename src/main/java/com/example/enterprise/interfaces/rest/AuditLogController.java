@@ -16,7 +16,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/audit-logs")
+@RequestMapping({"/api/audit-logs", "/api/v1/audit-logs"})
 @RequiredArgsConstructor
 public class AuditLogController {
 
