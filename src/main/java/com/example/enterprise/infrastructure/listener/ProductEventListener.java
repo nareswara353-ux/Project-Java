@@ -1,6 +1,7 @@
 package com.example.enterprise.infrastructure.listener;
 
 import com.example.enterprise.application.port.AuditLogPort;
+import com.example.enterprise.infrastructure.webhook.WebhookDispatcher;
 import com.example.enterprise.domain.event.ProductEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 public class ProductEventListener {
 
     private final AuditLogPort auditLogPort;
+    private final WebhookDispatcher webhookDispatcher;
 
     @Async
     @EventListener
@@ -27,6 +29,7 @@ public class ProductEventListener {
                         created.productSnapshot().name(),
                         created.productId());
                 auditLogPort.logCreated(created.productSnapshot(), "system");
+                webhookDispatcher.dispatch(created);
             }
 
             case ProductEvent.ProductUpdated updated -> {
@@ -34,6 +37,7 @@ public class ProductEventListener {
                         updated.productSnapshot().name(),
                         updated.productId());
                 auditLogPort.logUpdated(updated.productSnapshot(), updated.oldProduct(), "system");
+                webhookDispatcher.dispatch(updated);
             }
 
             case ProductEvent.ProductDeleted deleted -> {
@@ -41,6 +45,7 @@ public class ProductEventListener {
                         deleted.product().name(),
                         deleted.productId());
                 auditLogPort.logDeleted(deleted.productSnapshot(), "system");
+                webhookDispatcher.dispatch(deleted);
             }
 
             case ProductEvent.ProductStockAdjusted adjusted -> {
@@ -55,6 +60,7 @@ public class ProductEventListener {
                         adjusted.newStock(),
                         "system"
                 );
+                webhookDispatcher.dispatch(adjusted);
             }
         }
     }
