@@ -4,6 +4,7 @@ import com.example.enterprise.domain.event.ProductEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -24,6 +25,7 @@ public class OutboxEventProcessor {
     private final ObjectMapper objectMapper;
 
     @Scheduled(fixedDelay = 10_000, initialDelay = 5_000)
+    @SchedulerLock(name = "outboxEventProcessor", lockAtMostFor = "PT30S", lockAtLeastFor = "PT5S")
     @Transactional
     public void processPendingEvents() {
         List<OutboxEventEntity> pending =
