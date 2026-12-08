@@ -149,3 +149,7 @@ src/
         └── interfaces/rest/
 Lisensi
 MIT License. Proyek ini hanya untuk keperluan portofolio.
+
+## Changelog
+
+Lihat [CHANGELOG.md](CHANGELOG.md) untuk riwayat versi lengkap.
