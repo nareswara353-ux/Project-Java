@@ -1,9 +1,11 @@
 package com.example.enterprise.infrastructure.adapter;
 
+import com.example.enterprise.domain.port.PageResult;
 import com.example.enterprise.domain.port.UserRepository;
 import com.example.enterprise.domain.user.User;
 import com.example.enterprise.infrastructure.adapter.entity.UserEntity;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -39,6 +41,22 @@ public class UserRepositoryAdapter implements UserRepository {
         return jpaUserRepository.findAll().stream()
                 .map(entity -> entity.toDomain())
                 .collect(Collectors.toList());
+    }
+
+
+    @Override
+    public PageResult<User> findAll(int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        return PageResult.from(
+                jpaUserRepository.findAll(PageRequest.of(safePage, safeSize)),
+                UserEntity::toDomain
+        );
+    }
+
+    @Override
+    public long count() {
+        return jpaUserRepository.count();
     }
 
     @Override

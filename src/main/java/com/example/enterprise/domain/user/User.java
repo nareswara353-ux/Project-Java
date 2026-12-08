@@ -27,6 +27,11 @@ public record User(
         return new User(this.id, this.username, newPassword, this.roles, this.enabled);
     }
 
+
+    public User withEnabled(boolean newEnabled) {
+        return new User(this.id, this.username, this.password, this.roles, newEnabled);
+    }
+
     public User withRoles(Set<Role> newRoles) {
         return new User(this.id, this.username, this.password, newRoles, this.enabled);
     }
