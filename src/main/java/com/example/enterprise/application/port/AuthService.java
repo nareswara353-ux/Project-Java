@@ -11,4 +11,6 @@ public interface AuthService {
     AuthTokens login(String username, String password);
 
     AuthTokens register(String username, String password, Set<Role> roles);
+    void changePassword(String username, String currentPassword, String newPassword);
+
 }

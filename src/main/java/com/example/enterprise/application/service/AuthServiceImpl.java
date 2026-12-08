@@ -71,6 +71,27 @@ public class AuthServiceImpl implements AuthService {
         return issueTokens(saved);
     }
 
+
+    @Override
+    @Transactional
+    public void changePassword(String username, String currentPassword, String newPassword) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new BadCredentialsException("User not found"));
+
+        if (!passwordEncoder.matches(currentPassword, user.password())) {
+            log.warn("Password change failed for user {}: current password mismatch", username);
+            throw new BadCredentialsException("Current password is incorrect");
+        }
+
+        if (currentPassword.equals(newPassword)) {
+            throw new IllegalArgumentException("New password must differ from current password");
+        }
+
+        User updated = user.withPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(updated);
+        log.info("Password changed successfully for user: {}", username);
+    }
+
     private AuthTokens issueTokens(User user) {
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);

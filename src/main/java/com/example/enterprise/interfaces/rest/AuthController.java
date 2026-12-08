@@ -5,6 +5,7 @@ import com.example.enterprise.domain.port.UserRepository;
 import com.example.enterprise.domain.user.User;
 import com.example.enterprise.infrastructure.security.JwtService;
 import com.example.enterprise.interfaces.rest.dto.AuthResponse;
+import com.example.enterprise.interfaces.rest.dto.ChangePasswordRequest;
 import com.example.enterprise.interfaces.rest.dto.LoginRequest;
 import com.example.enterprise.interfaces.rest.dto.RegisterRequest;
 import jakarta.validation.Valid;
@@ -16,6 +17,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -47,6 +49,18 @@ public class AuthController {
         return ResponseEntity.ok(
                 AuthResponse.of(tokens.accessToken(), tokens.refreshToken(), tokens.expiresInMs(), tokens.username())
         );
+    }
+
+
+    @PostMapping("/change-password")
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request,
+                                               Authentication authentication) {
+        authService.changePassword(
+                authentication.getName(),
+                request.currentPassword(),
+                request.newPassword()
+        );
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/refresh")

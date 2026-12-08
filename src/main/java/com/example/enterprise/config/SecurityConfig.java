@@ -75,6 +75,7 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/change-password").authenticated()
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/health",
