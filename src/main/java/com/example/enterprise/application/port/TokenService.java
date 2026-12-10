@@ -14,4 +14,6 @@ public interface TokenService {
     boolean isAccessToken(String token);
     boolean isRefreshToken(String token);
     boolean isTokenValid(String token, String expectedUsername);
+    void revoke(String token);
+    boolean isRevoked(String token);
 }

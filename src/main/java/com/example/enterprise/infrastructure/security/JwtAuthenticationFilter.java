@@ -52,6 +52,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
+            if (tokenService.isRevoked(token)) {
+                log.debug("JWT filter: token has been revoked (logout), skipping auth");
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             String username = tokenService.extractUsername(token);
             log.debug("JWT filter: extracted username = {}", username);
 

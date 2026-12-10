@@ -1,5 +1,6 @@
 package com.example.enterprise.infrastructure.security;
 
+import com.example.enterprise.application.port.TokenBlacklistService;
 import com.example.enterprise.application.port.TokenService;
 import com.example.enterprise.config.JwtProperties;
 import com.example.enterprise.domain.user.Role;
@@ -30,6 +31,7 @@ public class JwtService implements TokenService {
     private static final String TYPE_REFRESH = "refresh";
 
     private final JwtProperties jwtProperties;
+    private final TokenBlacklistService tokenBlacklistService;
 
     public String generateAccessToken(User user) {
         Date now = new Date();
@@ -112,6 +114,39 @@ public class JwtService implements TokenService {
             return true;
         } catch (Exception ex) {
             log.warn("JWT validation failed: {}", ex.getMessage());
+            return false;
+        }
+    }
+
+
+    @Override
+    public void revoke(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            String jti = claims.getId();
+            Date expiration = claims.getExpiration();
+            if (jti == null || expiration == null) {
+                log.warn("Cannot revoke token: missing jti or expiration");
+                return;
+            }
+            long ttlSeconds = (expiration.getTime() - System.currentTimeMillis()) / 1000;
+            if (ttlSeconds <= 0) {
+                log.debug("Token already expired, skipping revocation");
+                return;
+            }
+            tokenBlacklistService.revoke(jti, ttlSeconds);
+        } catch (Exception ex) {
+            log.warn("Failed to revoke token: {}", ex.getMessage());
+        }
+    }
+
+    @Override
+    public boolean isRevoked(String token) {
+        try {
+            Claims claims = parseClaims(token);
+            String jti = claims.getId();
+            return jti != null && tokenBlacklistService.isRevoked(jti);
+        } catch (Exception ex) {
             return false;
         }
     }
