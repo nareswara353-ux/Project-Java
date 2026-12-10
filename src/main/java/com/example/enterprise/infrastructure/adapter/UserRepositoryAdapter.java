@@ -48,7 +48,7 @@ public class UserRepositoryAdapter implements UserRepository {
     public PageResult<User> findAll(int page, int size) {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 100);
-        return PageResult.from(
+        return PageResultMapper.from(
                 jpaUserRepository.findAll(PageRequest.of(safePage, safeSize)),
                 UserEntity::toDomain
         );

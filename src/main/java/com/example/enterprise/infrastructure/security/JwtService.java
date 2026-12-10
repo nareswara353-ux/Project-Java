@@ -1,5 +1,6 @@
 package com.example.enterprise.infrastructure.security;
 
+import com.example.enterprise.application.port.TokenService;
 import com.example.enterprise.config.JwtProperties;
 import com.example.enterprise.domain.user.Role;
 import com.example.enterprise.domain.user.User;
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class JwtService {
+public class JwtService implements TokenService {
 
     private static final String CLAIM_ROLES = "roles";
     private static final String CLAIM_TYPE = "type";

@@ -1,5 +1,6 @@
 package com.example.enterprise.infrastructure.security;
 
+import com.example.enterprise.application.port.TokenService;
 import com.example.enterprise.domain.user.Role;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -27,7 +28,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String HEADER = "Authorization";
     private static final String PREFIX = "Bearer ";
 
-    private final JwtService jwtService;
+    private final TokenService tokenService;
 
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
@@ -45,17 +46,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = header.substring(PREFIX.length()).trim();
         try {
-            if (!jwtService.isAccessToken(token)) {
+            if (!tokenService.isAccessToken(token)) {
                 log.debug("JWT filter: token is not an access token, skipping auth");
                 filterChain.doFilter(request, response);
                 return;
             }
 
-            String username = jwtService.extractUsername(token);
+            String username = tokenService.extractUsername(token);
             log.debug("JWT filter: extracted username = {}", username);
 
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                Set<Role> roles = jwtService.extractRoles(token);
+                Set<Role> roles = tokenService.extractRoles(token);
                 List<SimpleGrantedAuthority> authorities = roles.stream()
                         .map(Role::authority)
                         .map(SimpleGrantedAuthority::new)

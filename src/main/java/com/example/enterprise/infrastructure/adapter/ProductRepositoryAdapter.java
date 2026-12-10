@@ -65,7 +65,7 @@ public class ProductRepositoryAdapter implements ProductRepository {
 
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(dir, safeSortBy));
 
-        return PageResult.from(
+        return PageResultMapper.from(
                 jpaProductRepository.findByDeletedFalse(pageable),
                 ProductEntity::toDomain
         );
@@ -106,7 +106,7 @@ public class ProductRepositoryAdapter implements ProductRepository {
             spec = spec.and(maxStockSpec);
         }
 
-        return PageResult.from(
+        return PageResultMapper.from(
                 jpaProductRepository.findAll(spec, pageable),
                 ProductEntity::toDomain
         );

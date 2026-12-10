@@ -3,7 +3,7 @@ package com.example.enterprise.interfaces.rest;
 import com.example.enterprise.application.port.AuthService;
 import com.example.enterprise.domain.port.UserRepository;
 import com.example.enterprise.domain.user.User;
-import com.example.enterprise.infrastructure.security.JwtService;
+import com.example.enterprise.application.port.TokenService;
 import com.example.enterprise.interfaces.rest.dto.AuthResponse;
 import com.example.enterprise.interfaces.rest.dto.ChangePasswordRequest;
 import com.example.enterprise.interfaces.rest.dto.LoginRequest;
@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
-    private final JwtService jwtService;
+    private final TokenService tokenService;
     private final UserRepository userRepository;
 
     @PostMapping("/register")
@@ -65,20 +65,20 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@RequestParam String refreshToken) {
-        if (!jwtService.isRefreshToken(refreshToken)) {
+        if (!tokenService.isRefreshToken(refreshToken)) {
             throw new BadCredentialsException("Invalid refresh token");
         }
 
-        String username = jwtService.extractUsername(refreshToken);
-        if (!jwtService.isTokenValid(refreshToken, username)) {
+        String username = tokenService.extractUsername(refreshToken);
+        if (!tokenService.isTokenValid(refreshToken, username)) {
             throw new BadCredentialsException("Refresh token expired or invalid");
         }
 
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new BadCredentialsException("User no longer exists"));
 
-        String newAccessToken = jwtService.generateAccessToken(user);
-        long expiresInMs = jwtService.extractExpirationMillis(newAccessToken);
+        String newAccessToken = tokenService.generateAccessToken(user);
+        long expiresInMs = tokenService.extractExpirationMillis(newAccessToken);
 
         return ResponseEntity.ok(AuthResponse.of(
                 newAccessToken,

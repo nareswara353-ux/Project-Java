@@ -7,7 +7,7 @@ import com.example.enterprise.domain.Product;
 import com.example.enterprise.domain.event.ProductEvent;
 import com.example.enterprise.domain.exception.ProductNotFoundException;
 import com.example.enterprise.domain.port.ProductRepository;
-import com.example.enterprise.infrastructure.metrics.ProductMetrics;
+import com.example.enterprise.application.port.MetricsRecorder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -32,7 +32,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final EventPublisher eventPublisher;
     private final OutboxPublisher outboxPublisher;
-    private final ProductMetrics productMetrics;
+    private final MetricsRecorder metricsRecorder;
 
     @Override
     @Caching(evict = {
@@ -43,7 +43,7 @@ public class ProductServiceImpl implements ProductService {
         UUID id = UUID.randomUUID();
         Product product = new Product(id, name, price, stock);
         Product saved = productRepository.save(product);
-        productMetrics.recordCreate();
+        metricsRecorder.recordCreate();
         outboxPublisher.save(new ProductEvent.ProductCreated(saved));
         return saved;
     }
@@ -75,7 +75,7 @@ public class ProductServiceImpl implements ProductService {
             UUID id = UUID.randomUUID();
             Product product = new Product(id, cmd.name(), cmd.price(), cmd.stock());
             Product saved = productRepository.save(product);
-            productMetrics.recordCreate();
+            metricsRecorder.recordCreate();
             outboxPublisher.save(new ProductEvent.ProductCreated(saved));
             results.add(saved);
         }
@@ -92,7 +92,7 @@ public class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new ProductNotFoundException(id));
         Product updated = new Product(existing.id(), name, price, stock);
         Product saved = productRepository.save(updated);
-        productMetrics.recordUpdate();
+        metricsRecorder.recordUpdate();
         outboxPublisher.save(new ProductEvent.ProductUpdated(saved, existing));
         return saved;
     }
@@ -141,7 +141,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException(id));
         productRepository.deleteById(id);
-        productMetrics.recordDelete();
+        metricsRecorder.recordDelete();
         outboxPublisher.save(new ProductEvent.ProductDeleted(id, product));
     }
 

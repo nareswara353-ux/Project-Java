@@ -6,7 +6,7 @@ import com.example.enterprise.domain.exception.DuplicateProductException;
 import com.example.enterprise.domain.port.UserRepository;
 import com.example.enterprise.domain.user.Role;
 import com.example.enterprise.domain.user.User;
-import com.example.enterprise.infrastructure.security.JwtService;
+import com.example.enterprise.application.port.TokenService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -27,7 +27,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
-    private final JwtService jwtService;
+    private final TokenService tokenService;
     private final JwtProperties jwtProperties;
 
     @Override
@@ -93,8 +93,8 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private AuthTokens issueTokens(User user) {
-        String accessToken = jwtService.generateAccessToken(user);
-        String refreshToken = jwtService.generateRefreshToken(user);
+        String accessToken = tokenService.generateAccessToken(user);
+        String refreshToken = tokenService.generateRefreshToken(user);
         return new AuthTokens(
                 accessToken,
                 refreshToken,

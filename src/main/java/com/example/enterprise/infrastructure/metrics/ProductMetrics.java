@@ -1,5 +1,6 @@
 package com.example.enterprise.infrastructure.metrics;
 
+import com.example.enterprise.application.port.MetricsRecorder;
 import com.example.enterprise.domain.port.ProductRepository;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
@@ -9,7 +10,7 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Component
-public class ProductMetrics {
+public class ProductMetrics implements MetricsRecorder {
 
     private final AtomicLong createCount = new AtomicLong();
     private final AtomicLong updateCount = new AtomicLong();
