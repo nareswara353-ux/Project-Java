@@ -159,6 +159,68 @@ public class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new IllegalStateException("Restored product not found: " + id));
     }
 
+
+    @Override
+    @Caching(evict = {
+            @CacheEvict(value = PRODUCTS_CACHE, allEntries = true),
+            @CacheEvict(value = PRODUCT_SEARCH_CACHE, allEntries = true)
+    })
+    public java.util.List<BulkUpdateResult> bulkUpdate(java.util.List<BulkUpdateItem> items) {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Updates cannot be empty");
+        }
+        if (items.size() > 100) {
+            throw new IllegalArgumentException("Cannot exceed 100 updates");
+        }
+
+        java.util.List<BulkUpdateResult> results = new java.util.ArrayList<>(items.size());
+        for (BulkUpdateItem item : items) {
+            try {
+                Product existing = productRepository.findById(item.id())
+                        .orElseThrow(() -> new ProductNotFoundException(item.id()));
+                Product updated = new Product(existing.id(), item.name(), item.price(), item.stock());
+                Product saved = productRepository.save(updated);
+                metricsRecorder.recordUpdate();
+                outboxPublisher.save(new ProductEvent.ProductUpdated(saved, existing));
+                results.add(new BulkUpdateResult(item.id(), true, saved, null));
+            } catch (Exception e) {
+                results.add(new BulkUpdateResult(item.id(), false, null,
+                        e.getClass().getSimpleName() + ": " + e.getMessage()));
+            }
+        }
+        return results;
+    }
+
+    @Override
+    @Caching(evict = {
+            @CacheEvict(value = PRODUCTS_CACHE, allEntries = true),
+            @CacheEvict(value = PRODUCT_SEARCH_CACHE, allEntries = true)
+    })
+    public java.util.List<BulkDeleteResult> bulkDelete(java.util.List<java.util.UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new IllegalArgumentException("IDs cannot be empty");
+        }
+        if (ids.size() > 100) {
+            throw new IllegalArgumentException("Cannot exceed 100 IDs");
+        }
+
+        java.util.List<BulkDeleteResult> results = new java.util.ArrayList<>(ids.size());
+        for (java.util.UUID id : ids) {
+            try {
+                Product product = productRepository.findById(id)
+                        .orElseThrow(() -> new ProductNotFoundException(id));
+                productRepository.deleteById(id);
+                metricsRecorder.recordDelete();
+                outboxPublisher.save(new ProductEvent.ProductDeleted(id, product));
+                results.add(new BulkDeleteResult(id, true, null));
+            } catch (Exception e) {
+                results.add(new BulkDeleteResult(id, false,
+                        e.getClass().getSimpleName() + ": " + e.getMessage()));
+            }
+        }
+        return results;
+    }
+
     @Override
     @Caching(evict = {
             @CacheEvict(value = PRODUCTS_CACHE, allEntries = true),

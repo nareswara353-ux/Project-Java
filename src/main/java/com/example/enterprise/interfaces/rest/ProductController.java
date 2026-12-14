@@ -2,7 +2,11 @@ package com.example.enterprise.interfaces.rest;
 
 import com.example.enterprise.application.port.ProductService;
 import com.example.enterprise.domain.Product;
+import com.example.enterprise.infrastructure.feature.RequiresFeature;
+import com.example.enterprise.interfaces.rest.dto.BulkResultResponse;
+import com.example.enterprise.interfaces.rest.dto.ProductBulkDeleteRequest;
 import com.example.enterprise.interfaces.rest.dto.ProductBulkRequest;
+import com.example.enterprise.interfaces.rest.dto.ProductBulkUpdateRequest;
 import com.example.enterprise.interfaces.rest.dto.ProductRequest;
 import com.example.enterprise.interfaces.rest.dto.PageResponse;
 import com.example.enterprise.interfaces.rest.dto.ProductResponse;
@@ -56,6 +60,7 @@ public class ProductController {
 
     @PostMapping("/bulk")
     @PreAuthorize("hasRole('ADMIN')")
+    @RequiresFeature("bulk-import")
     public ResponseEntity<List<ProductResponse>> createProductsBulk(
             @Valid @RequestBody ProductBulkRequest request) {
         List<ProductService.CreateCommand> commands = request.items().stream()
@@ -161,6 +166,34 @@ public class ProductController {
         }
     }
 
+
+    @PatchMapping("/bulk")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<BulkResultResponse<ProductResponse>> bulkUpdate(
+            @Valid @RequestBody ProductBulkUpdateRequest request) {
+        List<ProductService.BulkUpdateItem> items = request.updates().stream()
+                .map(u -> new ProductService.BulkUpdateItem(u.id(), u.name(), u.price(), u.stock()))
+                .toList();
+        List<BulkResultResponse.ItemResult<ProductResponse>> results = productService.bulkUpdate(items).stream()
+                .map(r -> new BulkResultResponse.ItemResult<>(
+                        r.id().toString(), r.success(),
+                        r.product() != null ? ProductResponse.fromDomain(r.product()) : null,
+                        r.error()))
+                .toList();
+        return ResponseEntity.ok(BulkResultResponse.from(results));
+    }
+
+    @DeleteMapping("/bulk")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<BulkResultResponse<Void>> bulkDelete(
+            @Valid @RequestBody ProductBulkDeleteRequest request) {
+        List<BulkResultResponse.ItemResult<Void>> results = productService.bulkDelete(request.ids()).stream()
+                .map(r -> new BulkResultResponse.ItemResult<Void>(
+                        r.id().toString(), r.success(), null, r.error()))
+                .toList();
+        return ResponseEntity.ok(BulkResultResponse.from(results));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable UUID id,
@@ -193,6 +226,7 @@ public class ProductController {
 
 
     @GetMapping("/filter")
+    @RequiresFeature("advanced-filter")
     public ResponseEntity<PageResponse<ProductResponse>> filterProducts(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Double minPrice,

@@ -23,4 +23,12 @@ public interface ProductService {
     Product adjustStock(UUID id, int delta);
 
     record CreateCommand(String name, double price, int stock) {}
+    record BulkUpdateResult(java.util.UUID id, boolean success, Product product, String error) {}
+    record BulkDeleteResult(java.util.UUID id, boolean success, String error) {}
+
+    java.util.List<BulkUpdateResult> bulkUpdate(java.util.List<BulkUpdateItem> items);
+    java.util.List<BulkDeleteResult> bulkDelete(java.util.List<UUID> ids);
+
+    record BulkUpdateItem(UUID id, String name, double price, int stock) {}
+
 }
