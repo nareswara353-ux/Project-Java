@@ -9,9 +9,15 @@ public record ErrorResponse(
         int status,
         String error,
         String message,
-        List<Map<String, String>> validationErrors
+        List<Map<String, String>> validationErrors,
+        String code
 ) {
     public ErrorResponse(Instant timestamp, int status, String error, String message) {
-        this(timestamp, status, error, message, null);
+        this(timestamp, status, error, message, null, null);
+    }
+
+    public ErrorResponse(Instant timestamp, int status, String error, String message,
+                         List<Map<String, String>> validationErrors) {
+        this(timestamp, status, error, message, validationErrors, null);
     }
 }
