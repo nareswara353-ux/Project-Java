@@ -24,6 +24,11 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -41,6 +46,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
+@Tag(name = "Products", description = "Product management operations")
 @RequestMapping({"/api/products", "/api/v1/products"})
 @RequiredArgsConstructor
 public class ProductController {
@@ -48,6 +54,12 @@ public class ProductController {
     private final ProductService productService;
 
     @PostMapping
+    @Operation(summary = "Create product", description = "Creates a new product. Requires ADMIN role.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Product created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input"),
+            @ApiResponse(responseCode = "409", description = "Duplicate product name")
+    })
     public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody ProductRequest request) {
         Product product = productService.createProduct(
                 request.name(),
@@ -208,12 +220,19 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductResponse> getProduct(@PathVariable UUID id) {
+    @Operation(summary = "Get product by ID", description = "Returns a single product. Requires authentication.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Product found"),
+            @ApiResponse(responseCode = "404", description = "Product not found")
+    })
+    public ResponseEntity<ProductResponse> getProduct(
+            @Parameter(description = "Product UUID") @PathVariable UUID id) {
         Product product = productService.getProductById(id);
         return ResponseEntity.ok(ProductResponse.fromDomain(product));
     }
 
     @GetMapping
+    @Operation(summary = "List products (paged)", description = "Returns paginated list of non-deleted products.")
     public ResponseEntity<PageResponse<ProductResponse>> getAllProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -245,7 +264,9 @@ public class ProductController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<ProductResponse>> searchProducts(@RequestParam String name) {
+    @Operation(summary = "Search products by name", description = "Case-insensitive partial match.")
+    public ResponseEntity<List<ProductResponse>> searchProducts(
+            @Parameter(description = "Search substring") @RequestParam String name) {
         List<ProductResponse> responses = productService.searchProducts(name)
                 .stream()
                 .map(ProductResponse::fromDomain)
@@ -259,6 +280,11 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete product (soft)", description = "Soft-deletes a product. Product can be restored. Requires ADMIN.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Product deleted"),
+            @ApiResponse(responseCode = "404", description = "Product not found")
+    })
     public ResponseEntity<Void> deleteProduct(@PathVariable UUID id) {
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
