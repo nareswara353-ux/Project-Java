@@ -97,6 +97,8 @@ public class SecurityConfig {
                                 "/api/actuator/**",
                                 "/api/actuator/health/liveness",
                                 "/api/actuator/health/readiness",
+                                "/api/graphiql",
+                                "/api/graphiql/**",
                                 "/api/v1/v3/api-docs/**",
                                 "/api/v1/swagger-ui/**"
                         ).permitAll()

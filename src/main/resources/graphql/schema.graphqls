@@ -1,0 +1,36 @@
+type Query {
+    products(page: Int = 0, size: Int = 20): ProductPage!
+    product(id: ID!): Product
+    searchProducts(name: String!): [Product!]!
+    countProducts: Int!
+}
+
+type Mutation {
+    createProduct(input: ProductInput!): Product!
+    deleteProduct(id: ID!): Boolean!
+    adjustStock(id: ID!, delta: Int!): Product!
+}
+
+type Product {
+    id: ID!
+    name: String!
+    price: Float!
+    stock: Int!
+    available: Boolean!
+}
+
+type ProductPage {
+    content: [Product!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    first: Boolean!
+    last: Boolean!
+}
+
+input ProductInput {
+    name: String!
+    price: Float!
+    stock: Int!
+}
