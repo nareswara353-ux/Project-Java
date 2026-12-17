@@ -1,5 +1,6 @@
 package com.example.enterprise.interfaces.rest;
 
+import com.example.enterprise.infrastructure.cache.CacheWarmer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.CacheManager;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.Map;
 public class CacheManagementController {
 
     private final CacheManager cacheManager;
+    private final CacheWarmer cacheWarmer;
 
     @PostMapping("/clear")
     @PreAuthorize("hasRole('ADMIN')")
@@ -35,6 +37,13 @@ public class CacheManagementController {
                 "cleared", cleared,
                 "count", cleared.size()
         ));
+    }
+
+
+    @PostMapping("/warm")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<CacheWarmer.WarmResult> warmCache() {
+        return ResponseEntity.ok(cacheWarmer.warmAll());
     }
 
     @GetMapping("/stats")
