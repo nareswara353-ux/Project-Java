@@ -1,12 +1,15 @@
 package com.example.enterprise.interfaces.rest;
 
 import com.example.enterprise.application.port.AuthService;
+import com.example.enterprise.application.port.PasswordResetService;
 import com.example.enterprise.domain.port.UserRepository;
 import com.example.enterprise.domain.user.User;
 import com.example.enterprise.application.port.TokenService;
 import com.example.enterprise.interfaces.rest.dto.AuthResponse;
 import com.example.enterprise.interfaces.rest.dto.ChangePasswordRequest;
+import com.example.enterprise.interfaces.rest.dto.ForgotPasswordRequest;
 import com.example.enterprise.interfaces.rest.dto.LoginRequest;
+import com.example.enterprise.interfaces.rest.dto.ResetPasswordRequest;
 import com.example.enterprise.interfaces.rest.dto.RegisterRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
     private final TokenService tokenService;
     private final UserRepository userRepository;
 
@@ -71,6 +75,19 @@ public class AuthController {
             String token = authHeader.substring(7).trim();
             tokenService.revoke(token);
         }
+        return ResponseEntity.noContent().build();
+    }
+
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request.username());
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request.token(), request.newPassword());
         return ResponseEntity.noContent().build();
     }
 
