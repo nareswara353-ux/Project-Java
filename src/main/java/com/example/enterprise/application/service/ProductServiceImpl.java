@@ -15,6 +15,8 @@ import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.enterprise.domain.port.Cursor;
+import com.example.enterprise.domain.port.CursorPageResult;
 import com.example.enterprise.domain.port.PageResult;
 import com.example.enterprise.domain.port.ProductFilter;
 
@@ -125,6 +127,29 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public PageResult<Product> filterProducts(ProductFilter filter, int page, int size, String sortBy, String direction) {
         return productRepository.filter(filter, page, size, sortBy, direction);
+    }
+
+
+    @Override
+    public CursorPageResult<Product> getProductsCursor(String cursorEncoded, int size) {
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        int fetchSize = safeSize + 1;
+
+        List<Product> products;
+        if (cursorEncoded == null || cursorEncoded.isBlank()) {
+            products = productRepository.findFirstPage(fetchSize);
+        } else {
+            Cursor cursor = Cursor.decode(cursorEncoded);
+            products = productRepository.findAfterCursor(cursor.name(), cursor.id(), fetchSize);
+        }
+
+        boolean hasMore = products.size() > safeSize;
+        List<Product> pageContent = hasMore ? products.subList(0, safeSize) : products;
+        String nextCursor = hasMore && !pageContent.isEmpty()
+                ? Cursor.of(pageContent.get(pageContent.size() - 1)).encode()
+                : null;
+
+        return new CursorPageResult<>(pageContent, nextCursor, hasMore, pageContent.size());
     }
 
     @Override

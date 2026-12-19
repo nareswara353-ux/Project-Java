@@ -4,6 +4,7 @@ import com.example.enterprise.application.port.ProductService;
 import com.example.enterprise.domain.Product;
 import com.example.enterprise.infrastructure.feature.RequiresFeature;
 import com.example.enterprise.interfaces.rest.dto.BulkResultResponse;
+import com.example.enterprise.interfaces.rest.dto.CursorPageResponse;
 import com.example.enterprise.interfaces.rest.dto.ProductBulkDeleteRequest;
 import com.example.enterprise.interfaces.rest.dto.ProductBulkRequest;
 import com.example.enterprise.interfaces.rest.dto.ProductBulkUpdateRequest;
@@ -37,6 +38,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import com.example.enterprise.domain.port.CursorPageResult;
 import com.example.enterprise.domain.port.PageResult;
 import com.example.enterprise.domain.port.ProductFilter;
 
@@ -243,6 +245,18 @@ public class ProductController {
         return ResponseEntity.ok(response);
     }
 
+
+
+    @GetMapping("/cursor")
+    @Operation(summary = "Cursor-based pagination", description = "Scalable pagination with opaque cursor. Recommended for large datasets.")
+    public ResponseEntity<CursorPageResponse<ProductResponse>> getProductsCursor(
+            @Parameter(description = "Opaque cursor from previous page's nextCursor field")
+            @RequestParam(required = false) String cursor,
+            @Parameter(description = "Page size (1-100)")
+            @RequestParam(defaultValue = "20") int size) {
+        CursorPageResult<Product> result = productService.getProductsCursor(cursor, size);
+        return ResponseEntity.ok(CursorPageResponse.from(result, ProductResponse::fromDomain));
+    }
 
     @GetMapping("/filter")
     @RequiresFeature("advanced-filter")

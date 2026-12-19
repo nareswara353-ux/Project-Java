@@ -2,6 +2,7 @@ package com.example.enterprise.application.port;
 
 import com.example.enterprise.domain.Product;
 
+import com.example.enterprise.domain.port.CursorPageResult;
 import com.example.enterprise.domain.port.PageResult;
 import com.example.enterprise.domain.port.ProductFilter;
 
@@ -16,6 +17,7 @@ public interface ProductService {
     List<Product> getAllProducts();
     PageResult<Product> getAllProducts(int page, int size, String sortBy, String direction);
     PageResult<Product> filterProducts(ProductFilter filter, int page, int size, String sortBy, String direction);
+    CursorPageResult<Product> getProductsCursor(String cursor, int size);
     List<Product> searchProducts(String namePart);
     long countProducts();
     void deleteProduct(UUID id);

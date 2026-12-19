@@ -112,6 +112,21 @@ public class ProductRepositoryAdapter implements ProductRepository {
         );
     }
 
+
+    @Override
+    public List<Product> findFirstPage(int limit) {
+        return jpaProductRepository.findFirstPage(PageRequest.of(0, limit)).stream()
+                .map(ProductEntity::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Product> findAfterCursor(String name, UUID id, int limit) {
+        return jpaProductRepository.findAfterCursor(name, id, PageRequest.of(0, limit)).stream()
+                .map(ProductEntity::toDomain)
+                .collect(Collectors.toList());
+    }
+
     @Override
     public List<Product> findByNameContaining(String namePart) {
         if (namePart == null || namePart.isBlank()) {

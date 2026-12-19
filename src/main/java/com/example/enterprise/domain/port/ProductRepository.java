@@ -13,6 +13,8 @@ public interface ProductRepository {
     List<Product> findAll();
     PageResult<Product> findAll(int page, int size, String sortBy, String direction);
     PageResult<Product> filter(ProductFilter filter, int page, int size, String sortBy, String direction);
+    List<Product> findFirstPage(int limit);
+    List<Product> findAfterCursor(String name, UUID id, int limit);
     List<Product> findByNameContaining(String namePart);
     long count();
     void deleteById(UUID id);
