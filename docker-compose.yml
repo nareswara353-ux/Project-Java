@@ -10,6 +10,9 @@ services:
     environment:
       JWT_SECRET: "Y2hhbmdlLW1lLWluLXByb2R1Y3Rpb24tMTIzNDU2Nzg5MC1hYmNkZWZnaGlqa2xtbm9wcXJzdHV2d3h5eg=="
       SPRING_PROFILES_ACTIVE: docker
+      EMAIL_ENABLED: "true"
+      MAIL_HOST: mailhog
+      MAIL_PORT: "1025"
       JAVA_OPTS: "-Xms256m -Xmx512m"
     labels:
       logging: "promtail"
@@ -108,6 +111,17 @@ services:
     command: -config.file=/etc/tempo/tempo-config.yml
     depends_on:
       - prometheus
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: portfolio-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
     restart: unless-stopped
     networks:
       - monitoring

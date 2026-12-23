@@ -10,6 +10,7 @@ import com.example.enterprise.application.port.TokenService;
 import com.example.enterprise.application.port.TwoFactorAuthService;
 import com.example.enterprise.domain.exception.TwoFactorRequiredException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -31,6 +32,7 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
     private final TwoFactorAuthService twoFactorAuthService;
+    private final ApplicationEventPublisher eventPublisher;
     private final JwtProperties jwtProperties;
 
     @Override
@@ -76,6 +78,10 @@ public class AuthServiceImpl implements AuthService {
 
         User saved = userRepository.save(user);
         log.info("Registered new user: {} with roles {}", saved.username(), saved.roles());
+        
+        eventPublisher.publishEvent(new WelcomeEmailListener.UserRegisteredEvent(
+                saved.username(), saved.username() + "@portfolio.local"));
+        
         return issueTokens(saved);
     }
 
