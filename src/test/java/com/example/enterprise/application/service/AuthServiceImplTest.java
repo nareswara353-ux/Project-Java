@@ -1,6 +1,7 @@
 package com.example.enterprise.application.service;
 
 import com.example.enterprise.application.port.AuthService;
+import com.example.enterprise.application.port.TwoFactorAuthService;
 import com.example.enterprise.config.JwtProperties;
 import com.example.enterprise.domain.exception.DuplicateProductException;
 import com.example.enterprise.domain.port.UserRepository;
@@ -45,6 +46,9 @@ class AuthServiceImplTest {
 
     @Mock
     private JwtService jwtService;
+
+    @Mock
+    private TwoFactorAuthService twoFactorAuthService;
 
     @Mock
     private JwtProperties jwtProperties;

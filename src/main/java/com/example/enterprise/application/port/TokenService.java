@@ -16,4 +16,6 @@ public interface TokenService {
     boolean isTokenValid(String token, String expectedUsername);
     void revoke(String token);
     boolean isRevoked(String token);
+    String generateTwoFactorChallengeToken(User user);
+    boolean isTwoFactorChallengeToken(String token);
 }

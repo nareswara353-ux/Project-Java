@@ -29,6 +29,7 @@ public class JwtService implements TokenService {
     private static final String CLAIM_TYPE = "type";
     private static final String TYPE_ACCESS = "access";
     private static final String TYPE_REFRESH = "refresh";
+    private static final String TYPE_TWO_FACTOR_CHALLENGE = "2fa_challenge";
 
     private final JwtProperties jwtProperties;
     private final TokenBlacklistService tokenBlacklistService;
@@ -111,6 +112,10 @@ public class JwtService implements TokenService {
             if (claims.getExpiration() == null || claims.getExpiration().before(new Date())) {
                 return false;
             }
+            String jti = claims.getId();
+            if (jti != null && tokenBlacklistService.isRevoked(jti)) {
+                return false;
+            }
             return true;
         } catch (Exception ex) {
             log.warn("JWT validation failed: {}", ex.getMessage());
@@ -146,6 +151,33 @@ public class JwtService implements TokenService {
             Claims claims = parseClaims(token);
             String jti = claims.getId();
             return jti != null && tokenBlacklistService.isRevoked(jti);
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+
+    @Override
+    public String generateTwoFactorChallengeToken(User user) {
+        Date now = new Date();
+        Date expiry = new Date(now.getTime() + 5 * 60 * 1000);
+
+        return Jwts.builder()
+                .subject(user.username())
+                .id(UUID.randomUUID().toString())
+                .issuer(jwtProperties.getIssuer())
+                .issuedAt(now)
+                .expiration(expiry)
+                .claim(CLAIM_TYPE, TYPE_TWO_FACTOR_CHALLENGE)
+                .signWith(signingKey())
+                .compact();
+    }
+
+    @Override
+    public boolean isTwoFactorChallengeToken(String token) {
+        try {
+            Object type = parseClaims(token).get(CLAIM_TYPE);
+            return TYPE_TWO_FACTOR_CHALLENGE.equals(type);
         } catch (Exception ex) {
             return false;
         }

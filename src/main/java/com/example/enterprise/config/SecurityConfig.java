@@ -87,6 +87,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/change-password").authenticated()
                         .requestMatchers("/api/auth/logout").authenticated()
+                        .requestMatchers("/api/auth/2fa/setup").authenticated()
+                        .requestMatchers("/api/auth/2fa/enable").authenticated()
+                        .requestMatchers("/api/auth/2fa/disable").authenticated()
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/health",

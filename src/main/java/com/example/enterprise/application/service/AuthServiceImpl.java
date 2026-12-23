@@ -7,6 +7,8 @@ import com.example.enterprise.domain.port.UserRepository;
 import com.example.enterprise.domain.user.Role;
 import com.example.enterprise.domain.user.User;
 import com.example.enterprise.application.port.TokenService;
+import com.example.enterprise.application.port.TwoFactorAuthService;
+import com.example.enterprise.domain.exception.TwoFactorRequiredException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,6 +30,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
+    private final TwoFactorAuthService twoFactorAuthService;
     private final JwtProperties jwtProperties;
 
     @Override
@@ -43,6 +46,11 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+
+        if (twoFactorAuthService.isEnabled(user.id())) {
+            String challengeToken = tokenService.generateTwoFactorChallengeToken(user);
+            throw new TwoFactorRequiredException(user.username(), challengeToken);
+        }
 
         return issueTokens(user);
     }
@@ -90,6 +98,31 @@ public class AuthServiceImpl implements AuthService {
         User updated = user.withPassword(passwordEncoder.encode(newPassword));
         userRepository.save(updated);
         log.info("Password changed successfully for user: {}", username);
+    }
+
+
+    @Override
+    @Transactional
+    public AuthTokens verifyTwoFactorLogin(String challengeToken, String code) {
+        if (!tokenService.isTwoFactorChallengeToken(challengeToken)) {
+            throw new BadCredentialsException("Invalid 2FA challenge token");
+        }
+
+        String username = tokenService.extractUsername(challengeToken);
+        if (!tokenService.isTokenValid(challengeToken, username)) {
+            throw new BadCredentialsException("2FA challenge expired or already used");
+        }
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new BadCredentialsException("User not found"));
+
+        if (!twoFactorAuthService.verifyCode(user.id(), code)) {
+            throw new BadCredentialsException("Invalid TOTP code");
+        }
+
+        tokenService.revoke(challengeToken);
+        log.info("2FA verification succeeded for user: {}", username);
+        return issueTokens(user);
     }
 
     private AuthTokens issueTokens(User user) {

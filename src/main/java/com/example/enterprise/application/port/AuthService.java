@@ -12,5 +12,6 @@ public interface AuthService {
 
     AuthTokens register(String username, String password, Set<Role> roles);
     void changePassword(String username, String currentPassword, String newPassword);
+    AuthTokens verifyTwoFactorLogin(String challengeToken, String code);
 
 }
