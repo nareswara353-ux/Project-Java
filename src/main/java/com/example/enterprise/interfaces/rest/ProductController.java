@@ -277,6 +277,20 @@ public class ProductController {
         return ResponseEntity.ok(response);
     }
 
+
+    @GetMapping("/search/fts")
+    @Operation(summary = "Full-text search", description = "PostgreSQL tsvector full-text search ranked by relevance. PostgreSQL only.")
+    public ResponseEntity<List<ProductResponse>> fulltextSearch(
+            @Parameter(description = "Search query text")
+            @RequestParam String q,
+            @Parameter(description = "Max results (1-100)")
+            @RequestParam(defaultValue = "20") int limit) {
+        List<ProductResponse> results = productService.fulltextSearch(q, limit).stream()
+                .map(ProductResponse::fromDomain)
+                .toList();
+        return ResponseEntity.ok(results);
+    }
+
     @GetMapping("/search")
     @Operation(summary = "Search products by name", description = "Case-insensitive partial match.")
     public ResponseEntity<List<ProductResponse>> searchProducts(

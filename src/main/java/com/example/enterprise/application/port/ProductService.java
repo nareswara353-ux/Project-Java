@@ -19,6 +19,7 @@ public interface ProductService {
     PageResult<Product> filterProducts(ProductFilter filter, int page, int size, String sortBy, String direction);
     CursorPageResult<Product> getProductsCursor(String cursor, int size);
     List<Product> searchProducts(String namePart);
+    List<Product> fulltextSearch(String query, int limit);
     long countProducts();
     void deleteProduct(UUID id);
     Product restoreProduct(UUID id);

@@ -137,6 +137,18 @@ public class ProductRepositoryAdapter implements ProductRepository {
                 .collect(Collectors.toList());
     }
 
+
+    @Override
+    public List<Product> fulltextSearch(String query, int limit) {
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+        int safeLimit = Math.min(Math.max(limit, 1), 100);
+        return jpaProductRepository.fulltextSearch(query.trim(), safeLimit).stream()
+                .map(ProductEntity::toDomain)
+                .collect(Collectors.toList());
+    }
+
     @Override
     public long count() {
         return jpaProductRepository.countByDeletedFalse();

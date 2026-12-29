@@ -16,6 +16,7 @@ public interface ProductRepository {
     List<Product> findFirstPage(int limit);
     List<Product> findAfterCursor(String name, UUID id, int limit);
     List<Product> findByNameContaining(String namePart);
+    List<Product> fulltextSearch(String query, int limit);
     long count();
     void deleteById(UUID id);
     void restoreById(UUID id);

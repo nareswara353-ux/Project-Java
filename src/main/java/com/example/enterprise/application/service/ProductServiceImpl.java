@@ -152,6 +152,12 @@ public class ProductServiceImpl implements ProductService {
         return new CursorPageResult<>(pageContent, nextCursor, hasMore, pageContent.size());
     }
 
+
+    @Override
+    public List<Product> fulltextSearch(String query, int limit) {
+        return productRepository.fulltextSearch(query, limit);
+    }
+
     @Override
     public long countProducts() {
         return productRepository.count();
