@@ -30,7 +30,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             "/api/auth/register"
     );
 
-    private final RateLimitConfig rateLimitConfig;
+    private final BucketProvider bucketProvider;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -45,7 +45,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
 
         String clientKey = resolveClientKey(request);
-        Bucket bucket = rateLimitConfig.resolveBucket(clientKey);
+        Bucket bucket = bucketProvider.resolveBucket(clientKey);
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
 
         if (probe.isConsumed()) {

@@ -3,6 +3,7 @@ package com.example.enterprise.infrastructure.security;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.Refill;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -10,7 +11,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-public class RateLimitConfig {
+@ConditionalOnProperty(name = "app.rate-limit.backend", havingValue = "memory", matchIfMissing = true)
+public class RateLimitConfig implements BucketProvider {
 
     private static final int CAPACITY = 5;
     private static final Duration REFILL_PERIOD = Duration.ofMinutes(1);
@@ -18,6 +20,7 @@ public class RateLimitConfig {
 
     private final Map<String, CachedBucket> buckets = new ConcurrentHashMap<>();
 
+    @Override
     public Bucket resolveBucket(String key) {
         long now = System.currentTimeMillis();
         buckets.entrySet().removeIf(entry ->
